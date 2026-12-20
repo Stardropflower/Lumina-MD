@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-font="editorial" data-table="booktabs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina MD — Markdown &amp; LaTeX 阅读器</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+  <link id="hljs-theme-light" rel="stylesheet" href="/vendor/highlight/styles/github.min.css" />
+  <link id="hljs-theme-dark" rel="stylesheet" href="/vendor/highlight/styles/github-dark.min.css" disabled />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <!-- Top Header Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button id="btn-toggle-sidebar" class="icon-btn" title="切换侧边栏 (Ctrl+B)" aria-label="切换侧边栏">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+          <line x1="7.5" y1="3.5" x2="7.5" y2="16.5"/>
+        </svg>
+      </button>
+      <div class="brand-pill" id="btn-open-demo" title="查看内置排版与公式示例">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Lumina</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <button id="btn-open-file" class="pill-btn" title="打开本地 Markdown 文件 (Ctrl+O)">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 3.5h7.5L16 8v8.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/>
+          <path d="M11.5 3.5V8H16"/>
+        </svg>
+        <span>打开文件</span>
+      </button>
+      <button id="btn-open-folder" class="pill-btn" title="打开 Markdown 文件夹">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h6a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V5.5z"/>
+        </svg>
+        <span>文件夹</span>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <div class="doc-title-wrap" id="doc-title-wrap" title="点击在资源管理器中定位当前文件">
+        <span id="live-indicator" class="live-dot" title="已开启实时监控，外部保存自动刷新"></span>
+        <span id="doc-filename" class="doc-filename">正在加载…</span>
+        <span id="dirty-badge" class="dirty-badge hidden" title="有未保存的修改">●</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-save" class="pill-btn accent hidden" title="保存修改 (Ctrl+S)">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 3.5h10l2.5 2.5V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>
+          <path d="M6.5 3.5v4h6v-4"/>
+          <rect x="6" y="11" width="8" height="5.5" rx="0.5"/>
+        </svg>
+        <span>保存</span>
+      </button>
+      <button id="btn-toggle-edit" class="pill-btn" title="切换分栏编辑模式 (Ctrl+E)">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z"/>
+        </svg>
+        <span id="edit-btn-label">编辑</span>
+      </button>
+      <div class="popover-anchor">
+        <button id="btn-settings" class="pill-btn" title="主题与排版设置">
+          <span class="aa-glyph">Aa</span>
+        </button>
+        <!-- Typography & Theme Popover -->
+        <div id="settings-popover" class="settings-popover hidden" role="dialog" aria-label="排版设置">
+          <div class="settings-section">
+            <div class="settings-label">阅读主题</div>
+            <div class="theme-grid" id="theme-grid">
+              <button class="theme-chip active" data-theme-val="paper">
+                <span class="swatch swatch-paper"></span><span>暖纸</span>
+              </button>
+              <button class="theme-chip" data-theme-val="light">
+                <span class="swatch swatch-light"></span><span>素白</span>
+              </button>
+              <button class="theme-chip" data-theme-val="dark">
+                <span class="swatch swatch-dark"></span><span>墨夜</span>
+              </button>
+              <button class="theme-chip" data-theme-val="academic">
+                <span class="swatch swatch-academic"></span><span>学术</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-label">字体搭配</div>
+            <div class="segmented" id="font-segmented">
+              <button class="seg-btn active" data-font-val="editorial">混排</button>
+              <button class="seg-btn" data-font-val="sans">现代无衬</button>
+              <button class="seg-btn" data-font-val="serif">典雅衬线</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <span class="settings-label">字号</span>
+              <span id="val-fontsize" class="settings-val">16.5px</span>
+            </div>
+            <input id="range-fontsize" type="range" min="14" max="22" step="0.5" value="16.5" />
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <span class="settings-label">行距</span>
+              <span id="val-lineheight" class="settings-val">1.82</span>
+            </div>
+            <input id="range-lineheight" type="range" min="1.5" max="2.15" step="0.05" value="1.82" />
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <span class="settings-label">正文宽度</span>
+              <span id="val-width" class="settings-val">820px</span>
+            </div>
+            <input id="range-width" type="range" min="660" max="1120" step="20" value="820" />
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <span class="settings-label">表格样式</span>
+              <div class="segmented compact" id="table-segmented">
+                <button class="seg-btn active" data-table-val="booktabs">三线表</button>
+                <button class="seg-btn" data-table-val="grid">网格表</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button id="btn-reset-settings" class="text-btn" type="button">恢复默认排版</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-print" class="icon-btn" title="打印 / 导出 PDF (Ctrl+P)" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 7V3.5h9V7"/>
+          <rect x="3" y="7" width="14" height="7" rx="1.5"/>
+          <path d="M5.5 12h9v5h-9z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace" id="workspace">
+    <!-- Left Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="toc">大纲</button>
+        <button class="sidebar-tab" data-tab="files">文件</button>
+        <button class="sidebar-tab" data-tab="recent">最近</button>
+      </div>
+
+      <!-- TOC Panel -->
+      <div class="sidebar-panel active" id="panel-toc">
+        <nav id="toc-list" class="toc-list" aria-label="文档目录"></nav>
+      </div>
+
+      <!-- File Tree Panel -->
+      <div class="sidebar-panel" id="panel-files">
+        <div class="panel-toolbar">
+          <input id="file-filter" class="filter-input" type="search" placeholder="筛选当前目录文档…" />
+        </div>
+        <div id="tree-root-label" class="tree-root-label"></div>
+        <div id="file-tree" class="file-tree"></div>
+      </div>
+
+      <!-- Recent Panel -->
+      <div class="sidebar-panel" id="panel-recent">
+        <div class="recent-header">
+          <span>最近阅读</span>
+          <button id="btn-clear-recent" class="text-btn small" type="button">清空</button>
+        </div>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </aside>
+
+    <!-- Content Area (Reader + Optional Split Editor) -->
+    <main class="main-stage" id="main-stage">
+      <!-- Editor Pane (Hidden in Pure Read Mode) -->
+      <section class="editor-pane hidden" id="editor-pane">
+        <div class="editor-header">
+          <span>Markdown 源码</span>
+          <span class="editor-hint">支持 LaTeX 公式实时预览 · Ctrl+S 保存</span>
+        </div>
+        <textarea id="md-editor" class="md-editor" spellcheck="false" placeholder="在此输入 Markdown 与 LaTeX 公式…"></textarea>
+      </section>
+
+      <!-- Rendered Preview Pane -->
+      <section class="reader-pane" id="reader-pane">
+        <article class="markdown-body" id="markdown-output"></article>
+        <footer class="doc-footer" id="doc-footer">
+          <div class="doc-stats" id="doc-stats"></div>
+          <button id="btn-scroll-top" class="text-btn" type="button">↑ 回到顶部</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-card">
+      <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="18" x2="12" y2="12"/>
+        <polyline points="9 15 12 12 15 15"/>
+      </svg>
+      <div class="drop-title">松开鼠标即可打开阅读</div>
+      <div class="drop-sub">支持 .md / .markdown / .txt，自动渲染 LaTeX 数学公式</div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Offline Local Vendor Scripts -->
+  <script src="/vendor/katex/katex.min.js"></script>
+  <script src="/vendor/katex/contrib/mhchem.min.js"></script>
+  <script src="/vendor/markdown-it/markdown-it.min.js"></script>
+  <script src="/vendor/highlight/highlight.min.js"></script>
+  <script src="/vendor/mermaid/mermaid.min.js"></script>
+  <script src="/math-engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

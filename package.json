@@ -1,0 +1,16 @@
+{
+  "name": "lumina-md-reader",
+  "version": "1.0.0",
+  "description": "Offline Markdown & LaTeX reader with refined typography for Windows",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@highlightjs/cdn-assets": "^11.13.0",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.16.21",
+    "markdown-it": "^14.1.0",
+    "mermaid": "^11.4.1"
+  }
+}
